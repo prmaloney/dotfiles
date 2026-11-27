@@ -4,3 +4,26 @@
 .config/pgcli/*
 .config/configstore
 .env
+
+.finicky.js
+bin/
+harnis/
+node_modules/
+package.json
+package-lock.json
+.DS_Store
+.config/claude-usage
+.config/git
+.config/github-copilot
+.config/opencode
+.config/Webull Desktop
+.config/1Password
+.config/uv
+.config/flutter
+.config/jgit
+.config/containers
+.config/gh-copilot
+.config/bd
+.config/cmux
+.config/thefuck/__pycache__
+.config/pip

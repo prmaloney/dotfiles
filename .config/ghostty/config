@@ -13,4 +13,6 @@ window-padding-color = extend
 macos-titlebar-style = hidden
 
 macos-option-as-alt = left
-macos-icon = xray
+macos-icon = retro
+
+confirm-close-surface = false

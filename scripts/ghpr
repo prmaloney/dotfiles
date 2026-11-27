@@ -1,0 +1,19 @@
+#!/usr/bin/env bash
+# Generate PR title and body with Claude, then open a GitHub PR.
+# Usage: ghpr [gh pr create flags]  e.g. ghpr --draft
+
+set -euo pipefail
+
+pr_json=$(
+  (git log main...HEAD --oneline; git diff main...HEAD) \
+  | claude -p "Generate a GitHub PR title and body based on this git context.
+Output ONLY valid JSON with two fields:
+  'title' (string, 50 chars max, conventional commits format e.g. 'feat: ...' or 'fix: ...')
+  'body'  (string, markdown with a '## Summary' bullet list and a '## Test plan' checklist)
+No explanation. No code fences. Just the raw JSON object."
+)
+
+gh pr create \
+  --title "$(echo "$pr_json" | jq -r '.title')" \
+  --body  "$(echo "$pr_json" | jq -r '.body')" \
+  "$@"

@@ -3,6 +3,11 @@ if [ -n "${GHOSTTY_RESOURCES_DIR}" ]; then
     builtin source "${GHOSTTY_RESOURCES_DIR}/shell-integration/zsh/ghostty-integration"
 fi
 
+# macOS defaults to a 256 open-file limit per process, which nvim plugins that
+# spawn many concurrent git/gh subprocesses (e.g. github-pr-reviewer.nvim
+# diffing every changed file in a PR) can blow through -> E903 in nvim.
+ulimit -n 10240
+
 addToPathFront() {
     if [[ "$PATH" != *"$1"* ]]; then
         export PATH=$1:$PATH
@@ -29,9 +34,6 @@ export PYENV_ROOT="$HOME/.pyenv"
 eval "$(pyenv init - zsh)"
 eval "$(fnm env --use-on-cd --shell zsh)"
 
-
-export PERSONIO_BASEURL="https://squer.personio.de"
-export PERSONIO_AUTH_EMAIL=op://development/Employee/
 
 # Set name of the theme to load --- if set to "random", it will
 # load a random theme each time oh-my-zsh is loaded, in which case,
@@ -101,6 +103,12 @@ ZSH_THEME="robbyrussell"
 # Add wisely, as too many plugins slow down shell startup.
 plugins=(git macos zsh-vi-mode direnv)
 
+ZVM_SYSTEM_CLIPBOARD_ENABLED=true
+ZVM_INSERT_MODE_CURSOR='be'
+ZVM_NORMAL_MODE_CURSOR='bl'
+ZVM_VI_HIGHLIGHT_BACKGROUND=#585b70
+ZVM_VI_HIGHLIGHT_FOREGROUND=#cdd6f4
+
 _widget_tmux_sessionizer() { zle -I; tmux-sessionizer; zle reset-prompt }
 _widget_tmux_assassin()    { zle -I; tmux-assassin;    zle reset-prompt }
 _widget_fswitch()          { zle -I; fswitch;          zle reset-prompt }
@@ -113,13 +121,19 @@ zle -N _widget_fswitch
 zle -N _widget_gbr
 zle -N _widget_oil
 
-ZVM_INSERT_MODE_CURSOR='bl'
-ZVM_NORMAL_MODE_CURSOR='bl'
-ZVM_VI_HIGHLIGHT_BACKGROUND=#585b70
-ZVM_VI_HIGHLIGHT_FOREGROUND=#cdd6f4
+_vi_paste_after()  { CUTBUFFER=$(pbpaste); zle vi-put-after  }
+_vi_paste_before() { CUTBUFFER=$(pbpaste); zle vi-put-before }
+zle -N _vi_paste_after
+zle -N _vi_paste_before
+
+function _bind_clipboard_paste() {
+  bindkey -M vicmd 'p' _vi_paste_after
+  bindkey -M vicmd 'P' _vi_paste_before
+}
+
+zvm_after_lazy_keybindings_commands+=('_bind_clipboard_paste')
 
 function zvm_after_init() {
-  bindkey -v
   bindkey -M menuselect 'h' vi-backward-char
   bindkey -M menuselect 'k' vi-up-line-or-history
   bindkey -M menuselect 'l' vi-forward-char
@@ -182,7 +196,6 @@ export NVM_DIR="$HOME/.nvm"
 
 # bun completions
 [ -s "/Users/prmaloney/.bun/_bun" ] && source "/Users/prmaloney/.bun/_bun"
-source ~/.cache/mill/download/mill-completion.sh # MILL_SOURCE_COMPLETION_LINE
 
 # Added by Windsurf
 export PATH="/Users/prmaloney/.codeium/windsurf/bin:$PATH"
@@ -193,10 +206,6 @@ export CLAUDE_CODE_DISABLE_TERMINAL_TITLE=1
 
 # Load Angular CLI autocompletion.
 source <(ng completion script)
-
-# Corporate SSL certs (Allianz/Squer Zscaler proxy)
-export NODE_EXTRA_CA_CERTS="/Users/prmaloney/.allianz-full-chain.pem"
-# export SSL_CERT_FILE="/Users/prmaloney/.allianz-full-chain.pem"
 
 # Local/secret overrides (not source-controlled)
 [ -f ~/.zshrc.local ] && source ~/.zshrc.local

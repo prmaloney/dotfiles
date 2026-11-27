@@ -1,6 +1,17 @@
 #!/usr/bin/env bash
-case "$1" in
-  /*) path="$1" ;;
-  *)  path="$PWD/$1" ;;
-esac
-osascript -e "set the clipboard to (POSIX file \"$path\")"
+if [ "$#" -eq 0 ]; then
+  echo "usage: yoink <path> [path ...]" >&2
+  exit 1
+fi
+
+items=""
+for arg in "$@"; do
+  case "$arg" in
+    /*) path="$arg" ;;
+    *)  path="$PWD/$arg" ;;
+  esac
+  [ -n "$items" ] && items="$items, "
+  items="$items(POSIX file \"$path\")"
+done
+
+osascript -e "set the clipboard to {$items}"
